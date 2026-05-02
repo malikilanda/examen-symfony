@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% block title %}Ajouter un contrat — {{ employe.nom }}{% endblock %}
+
+{% block body %}
+<h1><i class="fas fa-file-contract"></i> Ajouter un contrat</h1>
+<p class="text-muted">Employe : <strong>{{ employe.prenom }} {{ employe.nom }}</strong>
+   — Poste : {{ employe.poste.intitule }}
+   (salaire : {{ employe.poste.salaireMin|number_format(0,',',' ') }}
+   – {{ employe.poste.salaireMax|number_format(0,',',' ') }} FCFA)</p>
+<hr>
+
+{{ form_start(form) }}
+<div class="form-row">
+    <div class="form-group col-md-4">
+        {{ form_label(form.typeContrat) }}
+        {{ form_widget(form.typeContrat, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.typeContrat) }}
+    </div>
+    <div class="form-group col-md-4">
+        {{ form_label(form.dateDebut) }}
+        {{ form_widget(form.dateDebut, {'attr': {'class': 'form-control', 'required': 'required'}}) }}
+        {{ form_errors(form.dateDebut) }}
+    </div>
+    <div class="form-group col-md-4">
+        {{ form_label(form.dateFin) }}
+        {{ form_widget(form.dateFin, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.dateFin) }}
+    </div>
+</div>
+<div class="form-row">
+    <div class="form-group col-md-6">
+        {{ form_label(form.salaireBase) }}
+        {{ form_widget(form.salaireBase, {'attr': {'class': 'form-control', 'required': 'required', 'min': '0'}}) }}
+        {{ form_errors(form.salaireBase) }}
+    </div>
+    <div class="form-group col-md-6 d-flex align-items-end">
+        <div class="form-check">
+            {{ form_widget(form.periodeEssai) }}
+            {{ form_label(form.periodeEssai, null, {'label_attr': {'class': 'form-check-label'}}) }}
+        </div>
+    </div>
+</div>
+
+<button type="submit" class="btn btn-success">
+    <i class="fas fa-save"></i> Enregistrer le contrat
+</button>
+<a href="{{ path('employe_details', {id: employe.id}) }}" class="btn btn-secondary">Annuler</a>
+{{ form_end(form) }}
+{% endblock %}

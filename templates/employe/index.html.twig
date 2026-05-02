@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+{% block title %}Liste des Employes — SENTECH GRH{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1><i class="fas fa-users"></i> Employes</h1>
+    <a href="{{ path('employe_create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouvel employe
+    </a>
+</div>
+
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ label == 'error' ? 'danger' : 'success' }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<table class="table table-bordered table-hover">
+    <thead class="thead-dark">
+        <tr>
+            <th>Matricule</th>
+            <th>Nom &amp; Prenom</th>
+            <th>Email</th>
+            <th>Poste</th>
+            <th>Departement</th>
+            <th>Contrat</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for employe in employes %}
+        {% set contratActif = null %}
+        {% for c in employe.contrats %}
+            {% if c.actif %}{% set contratActif = c %}{% endif %}
+        {% endfor %}
+        <tr>
+            <td><code>{{ employe.matricule }}</code></td>
+            <td>{{ employe.nom }} {{ employe.prenom }}</td>
+            <td>{{ employe.email }}</td>
+            <td>{{ employe.poste.intitule }}</td>
+            <td>{{ employe.poste.departement.nom }}</td>
+            <td>
+                {% if contratActif %}
+                    {% if contratActif.typeContrat == 'CDI' %}
+                        <span class="badge badge-success">CDI</span>
+                    {% elseif contratActif.typeContrat == 'CDD' %}
+                        <span class="badge badge-warning">CDD</span>
+                    {% else %}
+                        <span class="badge badge-info">Stage</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge badge-danger">Sans contrat</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ path('employe_details', {id: employe.id}) }}"
+                   class="btn btn-sm btn-info" title="Details">
+                    <i class="fas fa-eye"></i>
+                </a>
+                <a href="{{ path('employe_edit', {id: employe.id}) }}"
+                   class="btn btn-sm btn-warning" title="Modifier">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form method="post"
+                      action="{{ path('employe_delete', {id: employe.id}) }}"
+                      style="display:inline"
+                      onsubmit="return confirm('Confirmer la suppression ?')">
+                    <input type="hidden" name="_token"
+                           value="{{ csrf_token('delete' ~ employe.id) }}">
+                    <button class="btn btn-sm btn-danger" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7" class="text-center text-muted">Aucun employe trouve.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-center">
+    {{ knp_pagination_render(employes) }}
+</div>
+{% endblock %}

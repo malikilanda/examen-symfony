@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier — {{ employe.nom }} {{ employe.prenom }}{% endblock %}
+
+{% block body %}
+<h1><i class="fas fa-user-edit"></i> Modifier : {{ employe.prenom }} {{ employe.nom }}</h1>
+<hr>
+
+{{ form_start(form) }}
+<div class="form-row">
+    <div class="form-group col-md-4">
+        {{ form_label(form.matricule) }}
+        {{ form_widget(form.matricule, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.matricule) }}
+    </div>
+    <div class="form-group col-md-4">
+        {{ form_label(form.nom) }}
+        {{ form_widget(form.nom, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.nom) }}
+    </div>
+    <div class="form-group col-md-4">
+        {{ form_label(form.prenom) }}
+        {{ form_widget(form.prenom, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.prenom) }}
+    </div>
+</div>
+<div class="form-row">
+    <div class="form-group col-md-6">
+        {{ form_label(form.email) }}
+        {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.email) }}
+    </div>
+    <div class="form-group col-md-3">
+        {{ form_label(form.dateNaissance) }}
+        {{ form_widget(form.dateNaissance, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.dateNaissance) }}
+    </div>
+    <div class="form-group col-md-3">
+        {{ form_label(form.genre) }}
+        {{ form_widget(form.genre, {'attr': {'class': 'form-control'}}) }}
+    </div>
+</div>
+<div class="form-group">
+    {{ form_label(form.poste) }}
+    {{ form_widget(form.poste, {'attr': {'class': 'form-control'}}) }}
+</div>
+
+<button type="submit" class="btn btn-warning">
+    <i class="fas fa-save"></i> Mettre a jour
+</button>
+<a href="{{ path('employe_details', {id: employe.id}) }}" class="btn btn-secondary">Annuler</a>
+{{ form_end(form) }}
+{% endblock %}

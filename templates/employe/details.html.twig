@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ employe.prenom }} {{ employe.nom }} — Details{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1><i class="fas fa-user"></i> {{ employe.prenom }} {{ employe.nom }}</h1>
+    <div>
+        <a href="{{ path('employe_edit', {id: employe.id}) }}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+        <a href="{{ path('employe_index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">Informations personnelles</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Matricule</dt>
+            <dd class="col-sm-9"><code>{{ employe.matricule }}</code></dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">{{ employe.email }}</dd>
+            <dt class="col-sm-3">Date de naissance</dt>
+            <dd class="col-sm-9">{{ employe.dateNaissance|date('d/m/Y') }} ({{ employe.age }} ans)</dd>
+            <dt class="col-sm-3">Genre</dt>
+            <dd class="col-sm-9">{{ employe.genre == 'M' ? 'Masculin' : 'Feminin' }}</dd>
+            <dt class="col-sm-3">Poste</dt>
+            <dd class="col-sm-9">{{ employe.poste.intitule }}
+                (Niveau {{ employe.poste.niveauHierarchique }})</dd>
+            <dt class="col-sm-3">Departement</dt>
+            <dd class="col-sm-9">{{ employe.poste.departement.nom }}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h3>Contrats</h3>
+    <a href="{{ path('employe_ajouter_contrat', {id: employe.id}) }}"
+       class="btn btn-success btn-sm">
+        <i class="fas fa-plus"></i> Ajouter un contrat
+    </a>
+</div>
+
+<table class="table table-sm table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>Type</th><th>Debut</th><th>Fin</th>
+            <th>Salaire de base</th><th>Periode d'essai</th><th>Statut</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for c in employe.contrats %}
+    <tr>
+        <td>{{ c.typeContrat }}</td>
+        <td>{{ c.dateDebut|date('d/m/Y') }}</td>
+        <td>{{ c.dateFin ? c.dateFin|date('d/m/Y') : '—' }}</td>
+        <td>{{ c.salaireBase|number_format(0, ',', ' ') }} FCFA</td>
+        <td>{{ c.periodeEssai ? 'Oui' : 'Non' }}</td>
+        <td>
+            {% if c.actif %}
+                <span class="badge badge-{{ c.typeContrat == 'CDI' ? 'success' : (c.typeContrat == 'CDD' ? 'warning' : 'info') }}">
+                    Actif
+                </span>
+            {% else %}
+                <span class="badge badge-secondary">Cloture</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted">Aucun contrat.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="mt-4">Evaluations</h3>
+<table class="table table-sm table-bordered">
+    <thead class="thead-dark">
+        <tr><th>Periode</th><th>Note</th><th>Date</th><th>Commentaire</th></tr>
+    </thead>
+    <tbody>
+    {% for ev in employe.evaluations %}
+    <tr>
+        <td>{{ ev.periode }}</td>
+        <td>
+            <span class="badge badge-{{ ev.note >= 14 ? 'success' : (ev.note >= 10 ? 'warning' : 'danger') }}">
+                {{ ev.note }}/20
+            </span>
+        </td>
+        <td>{{ ev.dateEvaluation|date('d/m/Y') }}</td>
+        <td>{{ ev.commentaire ?? '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="text-center text-muted">Aucune evaluation.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
